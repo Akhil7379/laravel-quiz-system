@@ -1,50 +1,81 @@
 <?php
 
 namespace App\Http\Controllers;
-
+use Illuminate\Support\Facades\Session;
 use Illuminate\Http\Request;
 use App\Models\Admin;
+use App\Models\Category;
+
 
 class AdminController extends Controller
 {
     //
-    public function login()
+    function login(Request $request)
     {
 
-        return view('admin-login');
-    }
-    public function authenticate(Request $request)
-    {
-        $request->validate([
-            'admin_name' => 'required',
-            'password' => 'required',
+        $validation = $request->validate([
+            "name" => "required",
+            "password" => "required",
         ]);
 
-        $adminName = $request->admin_name;
-        $password = $request->password;
+        $admin = Admin::where([
+            ['name', "=", $request->name],
+            ['password', "=", $request->password],
+        ])->first();
 
-        $admin = Admin::where('name', $adminName)
-            ->where('password', $password)
-            ->first();
+        if (!$admin) {
+            $validation = $request->validate([
+                "user" => "required",
+            ], [
+                "user.required" => "User does not exist"
+            ]);
+        }
 
+        Session::put('admin', $admin);
+        return redirect('dashboard');
+
+    }
+
+    function dashboard()
+    {
+        $admin = Session::get('admin');
         if ($admin) {
-            return redirect()->route('admin-dashboard')->with('admin_name', $adminName);
+            // $users = User::orderBy('id', 'desc')->paginate(10);
+            return view('admin', ["name" => $admin->name]);
         } else {
-            return redirect()->back()->with('error', 'Invalid admin name or password');
+            return redirect('admin-login');
         }
     }
 
-
-    public function dashboard()
+    function categories()
     {
-
-        return view('admin-dashboard');
+        $categories = Category::get();
+        $admin = Session::get('admin');
+        if ($admin) {
+            return view('categories', ["name" => $admin->name, "categories" => $categories]);
+        } else {
+            return redirect('admin-login');
+        }
+    }
+    function logout()
+    {
+        Session::forget('admin');
+        return redirect('admin-login');
     }
 
-    public function logout(Request $request)
+    function addCategory(Request $request)
     {
-        $request->session()->forget('admin_name');
-        return redirect()->route('admin-login');
+        $validation = $request->validate([
+            "category" => "required | min:3 | unique:categories,name"
+        ]);
+        $admin = Session::get('admin');
+        $category = new Category();
+        $category->name = $request->category;
+        $category->creator = $admin->name;
+        if ($category->save()) {
+            Session::flash('category', "Success : Category " . $request->category . " Added.");
+        }
+        return redirect("admin-categories");
     }
 
 

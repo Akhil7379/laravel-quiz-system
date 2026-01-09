@@ -7,7 +7,10 @@ Route::get('/', function () {
     return view('welcome')->name('welcome');
 });
 
-Route::get('/admin-login', [AdminController::class, 'login'])->name('admin-login');
-Route::post('/admin-login', [AdminController::class, 'authenticate'])->name('authenticate');
-Route::get('/admin-dashboard', [AdminController::class, 'dashboard'])->name('admin-dashboard');
-Route::get('/admin-logout', [AdminController::class, 'logout'])->name('admin-logout');
+Route::view('admin-login', 'admin-login');
+
+Route::post('admin-login', [AdminController::class, 'login']);
+Route::get('dashboard', [AdminController::class, 'dashboard']);
+Route::get('admin-categories', [AdminController::class, 'categories']);
+Route::get('admin-logout', [AdminController::class, 'logout']);
+Route::post('add-category', [AdminController::class, 'addCategory']);
