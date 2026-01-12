@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <title>Admin Login</title>
-    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css">
 </head>
 <body class=" bg-gray-100 flex items-center justify-center min-h-screen">
     <div class=" bg-white p-8 rounded-2xl  shadow-lg w-full max-w-sm">

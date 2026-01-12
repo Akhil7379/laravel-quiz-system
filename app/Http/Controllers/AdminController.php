@@ -78,6 +78,32 @@ class AdminController extends Controller
         return redirect("admin-categories");
     }
 
+    // Pagination for categories
+
+    // AdminCategoryController.php
+
+    public function index()
+    {
+        // 10 categories per page
+        $categories = Category::paginate(10);
+
+        return view('admin.categories', compact('categories'));
+    }
+
+
+    function deleteCategory($id)
+    {
+
+        $isDeleted = Category::find($id)->delete();
+        if ($isDeleted) {
+            Session::flash('category', "Success : Category deleted.");
+            return redirect("admin-categories");
+
+        }
+
+    }
+
+
 
 
 
